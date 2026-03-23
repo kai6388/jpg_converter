@@ -1,8 +1,60 @@
-# JPG 변환기
+# TIFF Converter
 
-[![Release](https://img.shields.io/github/v/release/kai6388/jpg_converter)](https://github.com/kai6388/jpg_converter/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/kai6388/jpg_converter/total)](https://github.com/kai6388/jpg_converter/releases)
 [![License](https://img.shields.io/github/license/kai6388/jpg_converter)](LICENSE)
+
+TIFF 파일을 WebP 또는 JPG로 변환하는 서버-클라이언트 시스템.
+
+## 구성 요소
+
+| 디렉토리 | 설명 |
+|---------|------|
+| `desktop/` | 기존 Windows 데스크탑 앱 (Python/tkinter) |
+| `backend/` | FastAPI 변환 API 서버 (OCI A1 배포) |
+| `android/` | Android 모바일 앱 (Kotlin + Jetpack Compose) |
+| `docs/` | API 레퍼런스 및 배포 가이드 |
+
+## 아키텍처
+
+```
+Android App  ──(HTTPS/multipart)──►  FastAPI Server (OCI A1)
+                                            │
+                                      Pillow 변환
+                                   (TIFF → WebP/JPG)
+                                            │
+                              ZIP 응답 → 앱에서 자동 압축 해제
+                                            │
+                               Downloads/TiffConverter/ 저장
+```
+
+- 변환 결과물은 `Downloads/TiffConverter/` 폴더에 직접 저장됨
+- 멀티페이지 TIFF는 페이지별 파일로 분리 저장 (`filename_page001.jpg` 등)
+
+## 빠른 시작
+
+### Backend
+
+```bash
+cd backend
+pip install -r requirements.txt
+cp .env.example .env   # API_KEY 등 설정
+uvicorn app.main:app --reload
+```
+
+### Android
+
+Android Studio에서 `android/` 폴더를 열고 빌드 후:
+1. 앱 실행 → 우상단 설정 아이콘
+2. 서버 URL과 API Key 입력 후 연결 테스트
+3. TIFF 파일 선택 → 형식/품질 선택 → 변환
+
+## 상세 문서
+
+- [API 레퍼런스](docs/api.md)
+- [배포 가이드](docs/deployment.md)
+
+---
+
+## 기존 데스크탑 앱 (desktop/)
 
 Windows 환경에서 동작하는 이미지 JPG 변환 프로그램입니다.
 
